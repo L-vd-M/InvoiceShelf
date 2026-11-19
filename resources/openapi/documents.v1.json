@@ -2034,5 +2034,84 @@
     {
       "name": "tokens"
     }
-  ]
+  ],
+  "webhooks": {
+    "payment.received": {
+      "post": {
+        "operationId": "receivePaymentReceived",
+        "tags": [
+          "events"
+        ],
+        "security": [],
+        "summary": "Receive a signed event (POST {site}/events); only payment.received is acted on",
+        "description": "Standard Webhooks headers `webhook-id`, `webhook-timestamp` (300 s tolerance) and `webhook-signature` (`v1,<base64 HMAC-SHA256>`; several space-separated signatures allowed) are the only authentication; the secret is `EVENTS_WEBHOOK_SECRETS`, the company comes from the envelope `tenant` (`EVENTS_TENANTS`). `payment.received` is recorded against the invoice whose number is `data.document_number` (a quote number maps to the invoice the quote converted into), idempotent on `data.bank_transaction_id` and on `webhook-id`. Anything that cannot be booked yet (unknown document, quote not invoiced, voided invoice, amount above the due balance, currency mismatch, bank transaction booked differently) answers 202 `parked`, is kept and retried every minute (`events:replay-parked`). Every other event type answers 200 `ignored`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "tenant",
+                  "data"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "processed, duplicate or ignored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string"
+                    },
+                    "payment_id": {
+                      "type": "integer"
+                    },
+                    "duplicate": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "parked: stored and retried, nothing lost",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "const": "parked"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    }
+  }
 }

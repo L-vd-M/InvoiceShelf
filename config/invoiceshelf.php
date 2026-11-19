@@ -26,6 +26,25 @@ return [
     'tenant_vat_effective_from' => env('TENANT_VAT_EFFECTIVE_FROM'),
 
     /*
+    * Inbound signed events (POST /events, Standard Webhooks). Secrets: EVENTS_WEBHOOK_SECRETS (comma separated)
+    * and the lines of the file EVENTS_SECRETS_FILE, so a rotation can overlap; none configured refuses every request.
+    * EVENTS_TENANTS: "tenant:companyId" pairs; the tenant of the envelope decides the company (never a client header).
+    */
+    'inbound_events' => [
+        'secrets' => array_values(array_filter(array_map('trim', array_merge(
+            explode(',', (string) env('EVENTS_WEBHOOK_SECRETS', '')),
+            // one secret per line; read at boot of each request so a rotation needs no restart
+            is_readable((string) env('EVENTS_SECRETS_FILE')) ? file((string) env('EVENTS_SECRETS_FILE'), FILE_IGNORE_NEW_LINES) : [],
+        )))),
+        'tenants' => collect(explode(',', (string) env('EVENTS_TENANTS', '')))
+            ->map(fn ($pair) => array_map('trim', explode(':', $pair, 2)))
+            ->filter(fn ($pair) => count($pair) === 2 && $pair[0] !== '' && ctype_digit($pair[1]))
+            ->mapWithKeys(fn ($pair) => [$pair[0] => (int) $pair[1]])
+            ->all(),
+        'tolerance_seconds' => 300,
+    ],
+
+    /*
     * Key for the signed export manifest (GET /exports/documents). Defaults to a key derived from APP_KEY.
     */
     'export_signing_key' => env('EXPORT_SIGNING_KEY'),
