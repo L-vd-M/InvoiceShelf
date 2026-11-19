@@ -19,6 +19,10 @@ if (InstallUtils::isDbCreated()) {
         ->everyMinute()
         ->withoutOverlapping();
 
+    Schedule::command('events:replay-parked')
+        ->everyMinute()
+        ->withoutOverlapping();
+
     Schedule::command('idempotency:prune')
         ->daily();
 
