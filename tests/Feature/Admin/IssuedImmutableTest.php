@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Requests\InvoicesRequest;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Payment;
@@ -12,7 +13,6 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
 
-use function Pest\Laravel\deleteJson;
 use function Pest\Laravel\getJson;
 use function Pest\Laravel\postJson;
 use function Pest\Laravel\putJson;
@@ -210,7 +210,7 @@ test('marking a draft as sent issues it', function () {
 });
 
 test('creating an invoice as sent issues it in the same transaction', function () {
-    $request = new App\Http\Requests\InvoicesRequest;
+    $request = new InvoicesRequest;
     $request->headers->set('company', (string) $this->company->id);
     $request->merge(($this->payload)() + ['invoiceSend' => true]);
     $request->setUserResolver(fn () => $this->user);
