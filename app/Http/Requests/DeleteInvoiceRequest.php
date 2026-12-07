@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\RequiresDeletionReason;
 use App\Models\Invoice;
 use App\Rules\RelationNotExist;
-use App\Http\Requests\Concerns\RequiresDeletionReason;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
