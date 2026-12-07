@@ -81,14 +81,6 @@
               :fields="invoiceNoteFieldList"
               type="Invoice"
             />
-
-            <!-- Invoice Template Button -->
-            <TemplateSelectButton
-              :store="invoiceStore"
-              store-prop="newInvoice"
-              :is-mark-as-default="isMarkAsDefault"
-            />
-            <SelectTemplateModal />
           </div>
 
           <DocumentTotals
@@ -98,6 +90,16 @@
             store-prop="newInvoice"
             tax-popup-type="invoice"
           />
+        </div>
+
+        <!-- Invoice Template Button -->
+        <div class="mt-8 w-full lg:w-1/2">
+          <TemplateSelectButton
+            :store="invoiceStore"
+            store-prop="newInvoice"
+            :is-mark-as-default="isMarkAsDefault"
+          />
+          <SelectTemplateModal />
         </div>
       </BaseScrollPane>
     </form>
