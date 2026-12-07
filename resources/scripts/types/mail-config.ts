@@ -5,6 +5,7 @@ export type MailDriver =
   | 'ses'
   | 'mailgun'
   | 'postmark'
+  | 'resend'
 
 export interface MailConfig {
   mail_driver: MailDriver | ''
@@ -29,6 +30,7 @@ export interface MailConfig {
   mail_mailgun_scheme: string
   mail_postmark_token: string
   mail_postmark_message_stream_id: string
+  mail_resend_key: string
 }
 
 export interface CompanyMailConfig extends MailConfig {

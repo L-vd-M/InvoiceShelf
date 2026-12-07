@@ -94,6 +94,8 @@ test('get global mail drivers returns capability-backed drivers', function () {
     } else {
         expect($drivers)->not->toContain('postmark');
     }
+
+    expect($drivers)->toContain('resend');
 });
 
 test('save global mail configuration', function () {
@@ -154,6 +156,39 @@ test('save global postmark configuration', function () {
         'option' => 'mail_postmark_token',
         'value' => 'postmark-token',
     ]);
+});
+
+test('save global resend configuration needs only the api key', function () {
+    postJson('/api/v1/mail/config', [
+        'mail_driver' => 'resend',
+        'mail_resend_key' => 're_test_key',
+        'from_name' => 'InvoiceShelf',
+        'from_mail' => 'billing@example.com',
+    ])
+        ->assertOk()
+        ->assertJson([
+            'success' => 'mail_variables_save_successfully',
+        ]);
+
+    $this->assertDatabaseHas('settings', [
+        'option' => 'mail_driver',
+        'value' => 'resend',
+    ]);
+
+    $this->assertDatabaseHas('settings', [
+        'option' => 'mail_resend_key',
+        'value' => 're_test_key',
+    ]);
+});
+
+test('resend configuration without an api key is rejected', function () {
+    postJson('/api/v1/mail/config', [
+        'mail_driver' => 'resend',
+        'from_name' => 'InvoiceShelf',
+        'from_mail' => 'billing@example.com',
+    ])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['mail_resend_key']);
 });
 
 test('get pdf configuration', function () {

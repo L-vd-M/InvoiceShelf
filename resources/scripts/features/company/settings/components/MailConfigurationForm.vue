@@ -148,6 +148,13 @@ const rules = computed(() => {
           required: helpers.withMessage(t('validation.required'), required),
         },
       }
+    case 'resend':
+      return {
+        ...commonRules,
+        mail_resend_key: {
+          required: helpers.withMessage(t('validation.required'), required),
+        },
+      }
     default:
       return commonRules
   }
@@ -187,6 +194,7 @@ function createDefaultMailConfig(): MailConfig {
     mail_mailgun_scheme: 'https',
     mail_postmark_token: '',
     mail_postmark_message_stream_id: '',
+    mail_resend_key: '',
   }
 }
 
@@ -520,6 +528,32 @@ async function saveEmailConfig(): Promise<void> {
                   :name="visibleSecrets.mail_postmark_token ? 'EyeIcon' : 'EyeSlashIcon'"
                   class="mr-1 text-muted cursor-pointer"
                   @click="toggleSecret('mail_postmark_token')"
+                />
+              </template>
+            </BaseInput>
+          </BaseInputGroup>
+        </template>
+
+        <template v-if="currentDriver === 'resend'">
+          <BaseInputGroup
+            :label="$t(translationKey('resend_key'))"
+            :content-loading="isFetchingInitialData"
+            :error="getFieldError('mail_resend_key')"
+            required
+          >
+            <BaseInput
+              v-model.trim="mailConfig.mail_resend_key"
+              :content-loading="isFetchingInitialData"
+              :invalid="v$.mail_resend_key?.$error"
+              :type="getSecretInputType('mail_resend_key')"
+              autocomplete="off"
+              @input="v$.mail_resend_key?.$touch()"
+            >
+              <template #right>
+                <BaseIcon
+                  :name="visibleSecrets.mail_resend_key ? 'EyeIcon' : 'EyeSlashIcon'"
+                  class="mr-1 text-muted cursor-pointer"
+                  @click="toggleSecret('mail_resend_key')"
                 />
               </template>
             </BaseInput>

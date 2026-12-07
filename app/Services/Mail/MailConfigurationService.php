@@ -27,6 +27,7 @@ class MailConfigurationService
         'ses',
         'mailgun',
         'postmark',
+        'resend',
     ];
 
     private const DRIVER_FIELDS = [
@@ -59,6 +60,9 @@ class MailConfigurationService
         'postmark' => [
             'mail_postmark_token',
             'mail_postmark_message_stream_id',
+        ],
+        'resend' => [
+            'mail_resend_key',
         ],
     ];
 
@@ -202,6 +206,9 @@ class MailConfigurationService
                 'mail_postmark_token' => ['required', 'string'],
                 'mail_postmark_message_stream_id' => ['nullable', 'string'],
             ],
+            'resend' => [
+                'mail_resend_key' => ['required', 'string'],
+            ],
             default => [],
         });
     }
@@ -290,6 +297,7 @@ class MailConfigurationService
             'ses' => $this->applySesSettings($settings, $scope),
             'mailgun' => $this->applyMailgunSettings($settings, $scope),
             'postmark' => $this->applyPostmarkSettings($settings, $scope),
+            'resend' => $this->applyResendSettings($settings, $scope),
             default => null,
         };
 
@@ -352,6 +360,14 @@ class MailConfigurationService
         Config::set('mail.mailers.postmark.message_stream_id', $messageStreamId);
     }
 
+    private function applyResendSettings(array $settings, string $scope): void
+    {
+        $key = $this->resolveStoredValue($settings, $scope, 'mail_resend_key');
+
+        Config::set('services.resend.key', $key);
+        Config::set('mail.mailers.resend.key', $key);
+    }
+
     private function resolveStoredValue(array $settings, string $scope, string $field): mixed
     {
         $key = $this->storedKey($scope, $field);
@@ -388,6 +404,7 @@ class MailConfigurationService
             'mail_mailgun_scheme' => config('mail.mailers.mailgun.scheme', config('services.mailgun.scheme', 'https')),
             'mail_postmark_token' => config('services.postmark.token', ''),
             'mail_postmark_message_stream_id' => config('mail.mailers.postmark.message_stream_id', ''),
+            'mail_resend_key' => config('services.resend.key', ''),
             default => '',
         };
     }
@@ -447,6 +464,7 @@ class MailConfigurationService
                 && class_exists(HttpClient::class),
             'postmark' => class_exists(PostmarkTransportFactory::class)
                 && class_exists(HttpClient::class),
+            'resend' => class_exists(\Resend::class),
             default => false,
         };
     }

@@ -1125,6 +1125,7 @@
       "ses_region": "AWS Region",
       "postmark_token": "Postmark Token",
       "postmark_message_stream_id": "Message Stream ID",
+      "resend_key": "Resend API Key",
       "sendmail_path": "Sendmail Path",
       "password": "Mail Password",
       "username": "Mail Username",
@@ -1152,7 +1153,8 @@
         "sendmail": "Sendmail",
         "ses": "Amazon SES",
         "mailgun": "Mailgun",
-        "postmark": "Postmark"
+        "postmark": "Postmark",
+        "resend": "Resend"
       }
     },
     "pdf": {
@@ -1811,6 +1813,7 @@
       "ses_key": "SES Key",
       "postmark_token": "Postmark Token",
       "postmark_message_stream_id": "Message Stream ID",
+      "resend_key": "Resend API Key",
       "sendmail_path": "Sendmail Path",
       "password": "Mail Password",
       "username": "Mail Username",
@@ -1831,7 +1834,8 @@
         "sendmail": "Sendmail",
         "ses": "Amazon SES",
         "mailgun": "Mailgun",
-        "postmark": "Postmark"
+        "postmark": "Postmark",
+        "resend": "Resend"
       }
     },
     "req": {
