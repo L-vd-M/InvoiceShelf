@@ -59,7 +59,7 @@
         :is-recurring="isRecurring"
       />
 
-      <BaseScrollPane>
+      <div>
         <!-- Invoice Items -->
         <DocumentItemsTable
           :currency="invoiceStore.newInvoice.selectedCurrency"
@@ -101,7 +101,7 @@
           />
           <SelectTemplateModal />
         </div>
-      </BaseScrollPane>
+      </div>
     </form>
   </BasePage>
 </template>

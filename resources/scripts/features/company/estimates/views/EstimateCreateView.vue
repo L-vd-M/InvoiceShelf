@@ -56,7 +56,7 @@
         :is-edit="isEdit"
       />
 
-      <BaseScrollPane>
+      <div>
         <!-- Estimate Items -->
         <DocumentItemsTable
           :currency="estimateStore.newEstimate.selectedCurrency"
@@ -98,7 +98,7 @@
           />
           <SelectTemplateModal />
         </div>
-      </BaseScrollPane>
+      </div>
     </form>
   </BasePage>
 </template>

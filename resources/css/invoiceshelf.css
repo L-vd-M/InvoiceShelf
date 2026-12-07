@@ -257,3 +257,16 @@ html {
 .h-screen-ios {
     height: -webkit-fill-available;
 }
+
+/*
+ * iOS Safari zooms the whole page when a field with a font size under 16px gets focus and
+ * does not zoom back out afterwards. Touch devices therefore get 16px form fields.
+ */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']),
+  select,
+  textarea,
+  .ProseMirror {
+    font-size: 16px;
+  }
+}
