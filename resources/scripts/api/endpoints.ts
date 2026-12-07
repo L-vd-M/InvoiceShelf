@@ -119,6 +119,9 @@ export const API = {
   COMPANY_MAIL_DEFAULT_CONFIG: '/api/v1/company/mail/config',
   COMPANY_MAIL_CONFIG: '/api/v1/company/mail/company-config',
   COMPANY_MAIL_TEST: '/api/v1/company/mail/company-test',
+  MAIL_RESEND: '/api/v1/mail/resend',
+  EMAIL_LOGS: '/api/v1/email-logs',
+  COMPANY_MAIL_RESEND: '/api/v1/company/mail/resend',
 
   // Address suggestions
   ADDRESS_SUGGEST: '/api/v1/address/suggest',

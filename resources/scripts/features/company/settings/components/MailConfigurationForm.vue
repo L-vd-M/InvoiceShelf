@@ -3,7 +3,8 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { email, helpers, numeric, required } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'
-import type { MailConfig, MailDriver } from '@/scripts/types/mail-config'
+import type { MailConfig, MailDriver, ResendScope } from '@/scripts/types/mail-config'
+import ResendSetupPanel from './ResendSetupPanel.vue'
 
 interface SelectOption<TValue extends string = string> {
   label: string
@@ -17,6 +18,7 @@ const props = withDefaults(
     isFetchingInitialData?: boolean
     mailDrivers?: MailDriver[]
     translationScope?: string
+    resendScope?: ResendScope
     submitLabel?: string
     submitIcon?: string
   }>(),
@@ -26,6 +28,7 @@ const props = withDefaults(
     isFetchingInitialData: false,
     mailDrivers: () => [],
     translationScope: 'settings.mail',
+    resendScope: undefined,
     submitLabel: 'general.save',
     submitIcon: 'ArrowDownOnSquareIcon',
   }
@@ -590,6 +593,12 @@ async function saveEmailConfig(): Promise<void> {
           />
         </BaseInputGroup>
       </div>
+
+      <ResendSetupPanel
+        v-if="currentDriver === 'resend' && resendScope"
+        :scope="resendScope"
+        :from-mail="mailConfig.from_mail"
+      />
     </div>
 
     <div v-if="hasAdvancedFields" class="mt-8">

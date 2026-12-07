@@ -42,3 +42,33 @@ export interface TestMailPayload {
   subject: string
   message: string
 }
+
+export type ResendScope = 'global' | 'company'
+
+export interface ResendDnsRecord {
+  type: string
+  name: string
+  value: string
+  status: string
+  priority: number | null
+}
+
+export interface ResendDomainState {
+  domain: string
+  found: boolean
+  id: string | null
+  status: string | null
+  verified: boolean
+  region: string | null
+  records: ResendDnsRecord[]
+}
+
+export interface ResendStatus {
+  has_key: boolean
+  domain: ResendDomainState | null
+  domain_error: string | null
+  tracking: {
+    enabled: boolean
+    webhook_url: string
+  }
+}

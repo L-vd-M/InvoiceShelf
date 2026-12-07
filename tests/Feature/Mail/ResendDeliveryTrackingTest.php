@@ -4,6 +4,7 @@ use App\Listeners\LinkEmailLogToProviderMessage;
 use App\Models\CompanySetting;
 use App\Models\EmailDeliveryEvent;
 use App\Models\EmailLog;
+use App\Models\Invoice;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\Mail\EmailDeliveryService;
@@ -228,4 +229,19 @@ test('domainOf extracts the lowercase domain', function () {
 
 test('delivery service ignores events without an email id', function () {
     expect(app(EmailDeliveryService::class)->recordResendEvent('e1', ['type' => 'email.delivered', 'data' => []]))->toBeFalse();
+});
+
+test('email logs endpoint lists the emails of one invoice with their delivery status', function () {
+    $invoice = Invoice::factory()->create(['company_id' => $this->companyId]);
+    resendLog(['mailable_type' => Invoice::class, 'mailable_id' => $invoice->id, 'delivery_status' => 'bounced', 'delivery_detail' => 'mailbox full']);
+    resendLog(['mailable_type' => Invoice::class, 'mailable_id' => $invoice->id + 999, 'provider_message_id' => 'em_other']);
+
+    getJson("/api/v1/email-logs?type=invoice&id={$invoice->id}")
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.delivery_status', 'bounced')
+        ->assertJsonPath('data.0.delivery_detail', 'mailbox full');
+
+    getJson('/api/v1/email-logs?type=invoice&id=999999')->assertStatus(404);
+    getJson('/api/v1/email-logs?type=payment&id=1')->assertStatus(422);
 });

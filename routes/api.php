@@ -53,6 +53,7 @@ use App\Http\Controllers\Company\Invoice\InvoicesController;
 use App\Http\Controllers\Company\Invoice\InvoiceTemplatesController;
 use App\Http\Controllers\Company\Item\ItemsController;
 use App\Http\Controllers\Company\Item\UnitsController;
+use App\Http\Controllers\Company\Mail\EmailLogsController;
 use App\Http\Controllers\Company\Members\MembersController;
 use App\Http\Controllers\Company\Modules\CompanyModulesController;
 use App\Http\Controllers\Company\Modules\ModuleSettingsController;
@@ -553,6 +554,8 @@ Route::prefix('/v1')->group(function () {
                 Route::post("{$prefix}/domain/verify", [ResendSettingsController::class, 'verifyDomain'])->defaults('scope', $scope);
                 Route::post("{$prefix}/tracking", [ResendSettingsController::class, 'enableTracking'])->defaults('scope', $scope);
             }
+
+            Route::get('/email-logs', [EmailLogsController::class, 'index']);
 
             // AI Configuration
             // ----------------------------------
