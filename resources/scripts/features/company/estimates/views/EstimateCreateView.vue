@@ -78,14 +78,6 @@
               :fields="estimateNoteFieldList"
               type="Estimate"
             />
-
-            <!-- Estimate Template Button -->
-            <TemplateSelectButton
-              :store="estimateStore"
-              store-prop="newEstimate"
-              :is-mark-as-default="isMarkAsDefault"
-            />
-            <SelectTemplateModal />
           </div>
 
           <DocumentTotals
@@ -95,6 +87,16 @@
             store-prop="newEstimate"
             tax-popup-type="estimate"
           />
+        </div>
+
+        <!-- Estimate Template Button -->
+        <div class="mt-8 w-full lg:w-1/2">
+          <TemplateSelectButton
+            :store="estimateStore"
+            store-prop="newEstimate"
+            :is-mark-as-default="isMarkAsDefault"
+          />
+          <SelectTemplateModal />
         </div>
       </BaseScrollPane>
     </form>
