@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\DocumentDeletion;
+use App\Models\Estimate;
 use App\Models\Invoice;
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Laravel\Sanctum\Sanctum;
@@ -49,8 +51,8 @@ test('a deleted invoice leaves a record with number, who, why and state', functi
 });
 
 test('estimates and payments are logged too', function () {
-    $estimate = App\Models\Estimate::factory()->create(['company_id' => $this->company->id]);
-    $payment = App\Models\Payment::factory()->create(['company_id' => $this->company->id]);
+    $estimate = Estimate::factory()->create(['company_id' => $this->company->id]);
+    $payment = Payment::factory()->create(['company_id' => $this->company->id]);
 
     postJson('api/v1/estimates/delete', ['ids' => [$estimate->id], 'reason_code' => 'superseded'])->assertOk();
     postJson('api/v1/payments/delete', ['ids' => [$payment->id], 'reason_code' => 'wrong_customer'])->assertOk();

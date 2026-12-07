@@ -1,15 +1,15 @@
 <?php
 
+use App\Http\Requests\InvoicesRequest;
 use App\Models\Invoice;
 use App\Models\User;
+use App\Services\Document\InvoiceService;
 use App\Services\Document\SerialNumberService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
-
-use function Pest\Laravel\postJson;
 
 beforeEach(function () {
     Artisan::call('db:seed', ['--class' => 'DatabaseSeeder', '--force' => true]);
@@ -64,8 +64,8 @@ test('the database refuses a second invoice with the same sequence number', func
 test('a number text already issued by a request that arrived first is replaced by the reserved number', function () {
     $existing = Invoice::factory()->create(['company_id' => $this->company->id, 'invoice_number' => 'INV-STALE', 'sequence_number' => 500]);
 
-    $service = app(App\Services\Document\InvoiceService::class);
-    $request = new App\Http\Requests\InvoicesRequest;
+    $service = app(InvoiceService::class);
+    $request = new InvoicesRequest;
     $request->headers->set('company', (string) $this->company->id);
     $request->merge([
         'invoice_date' => '2026-10-12', 'due_date' => '2026-10-26', 'customer_id' => $existing->customer_id,
