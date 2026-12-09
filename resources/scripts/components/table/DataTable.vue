@@ -13,7 +13,7 @@
           "
         >
           <slot name="header" />
-          <table :class="tableClass">
+          <table :class="[tableClass, 'phone-cards']">
             <thead :class="theadClass">
               <tr>
                 <th
@@ -80,6 +80,7 @@
                   v-for="column in columns"
                   :key="column.key"
                   :class="getTdClass(column)"
+                  :data-label="column.label"
                 >
                   <slot :name="'cell-' + column.key" :row="row">
                     {{ lodashGet(row.data, column.key) }}
