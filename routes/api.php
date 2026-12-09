@@ -49,6 +49,7 @@ use App\Http\Controllers\Company\General\NotesController;
 use App\Http\Controllers\Company\General\NumberSeriesController;
 use App\Http\Controllers\Company\General\SearchController;
 use App\Http\Controllers\Company\General\SerialNumberController;
+use App\Http\Controllers\Company\GiftVoucher\GiftVouchersController;
 use App\Http\Controllers\Company\Integration\IntegrationTokensController;
 use App\Http\Controllers\Company\Invoice\InvoicesController;
 use App\Http\Controllers\Company\Invoice\InvoiceTemplatesController;
@@ -363,6 +364,19 @@ Route::prefix('/v1')->group(function () {
             Route::get('/credit-notes/{creditNote}/pdf', [CreditNotesController::class, 'pdf']);
 
             Route::post('/credit-notes/{creditNote}/issue', [CreditNotesController::class, 'issue']);
+
+            // Gift vouchers
+            // -------------------------------------------------
+
+            Route::get('/gift-vouchers', [GiftVouchersController::class, 'index']);
+            Route::post('/gift-vouchers', [GiftVouchersController::class, 'store']);
+            Route::get('/gift-vouchers/{giftVoucher}', [GiftVouchersController::class, 'show']);
+            Route::put('/gift-vouchers/{giftVoucher}', [GiftVouchersController::class, 'update']);
+            Route::post('/gift-vouchers/{giftVoucher}/claim', [GiftVouchersController::class, 'claim']);
+            Route::post('/gift-vouchers/{giftVoucher}/unclaim', [GiftVouchersController::class, 'unclaim']);
+            Route::post('/gift-vouchers/{giftVoucher}/void', [GiftVouchersController::class, 'void']);
+            Route::post('/gift-vouchers/{giftVoucher}/send', [GiftVouchersController::class, 'send']);
+            Route::get('/gift-vouchers/{giftVoucher}/pdf', [GiftVouchersController::class, 'pdf']);
 
             // Audit trail and bookkeeper export (owner, read-only)
             // -------------------------------------------------

@@ -18,6 +18,8 @@ use App\Http\Controllers\Pdf\DocumentPdfController;
 use App\Http\Controllers\Setup\SessionLoginController;
 use App\Models\Company;
 use App\Models\CompanyInvitation;
+use App\Models\GiftVoucher;
+use App\Services\Document\GiftVoucherService;
 use Illuminate\Support\Facades\Route;
 
 // Module Asset Includes
@@ -146,6 +148,13 @@ Route::post('/installation/session-login', SessionLoginController::class)
 
 // Registration via invitation (serves SPA)
 // -------------------------------------------------
+
+Route::get('/voucher/{code}', function (string $code) {
+    $voucher = GiftVoucher::where('redeem_code', strtoupper($code))->firstOrFail();
+    $company = Company::findOrFail($voucher->company_id);
+
+    return view('gift-voucher-public', app(GiftVoucherService::class)->viewData($voucher, $company));
+})->middleware('throttle:60,1')->name('gift-voucher.public');
 
 Route::get('/register', function () {
     return view('app');
