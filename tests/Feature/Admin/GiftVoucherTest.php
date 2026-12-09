@@ -2,8 +2,10 @@
 
 use App\Mail\SendGiftVoucherMail;
 use App\Models\GiftVoucher;
+use App\Models\GiftVoucherCode;
 use App\Models\Item;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
@@ -125,4 +127,20 @@ test('redeem by code claims once, lookup finds it, scoped token limited to vouch
     $w->getJson('api/v1/gift-vouchers/lookup/'.$v['redeem_code'])->assertOk();
     $w->postJson('api/v1/gift-vouchers/redeem', ['code' => $v['redeem_code']])->assertForbidden();
     $w->getJson('api/v1/gift-vouchers')->assertForbidden();
+});
+
+test('every issued code is registered once, survives voucher deletion and is never reused', function () {
+    $a = postJson('api/v1/gift-vouchers', ['amount' => 1000])->json('data');
+    $reg = GiftVoucherCode::where('code', $a['redeem_code'])->first();
+    expect($reg)->not->toBeNull()->and($reg->gift_voucher_id)->toBe($a['id'])->and($reg->company_id)->toBe($this->company->id);
+
+    get('voucher/'.$a['redeem_code'])->assertOk();
+    get('voucher/'.strtolower($a['redeem_code']))->assertOk();
+    expect($reg->refresh()->scan_count)->toBe(2)->and($reg->last_scanned_at)->not->toBeNull();
+
+    GiftVoucher::whereKey($a['id'])->delete();
+    expect(GiftVoucherCode::where('code', $a['redeem_code'])->exists())->toBeTrue();
+    expect(fn () => GiftVoucherCode::create(['code' => $a['redeem_code'], 'company_id' => 999]))
+        ->toThrow(UniqueConstraintViolationException::class);
+    expect(fn () => $reg->delete())->toThrow(LogicException::class);
 });

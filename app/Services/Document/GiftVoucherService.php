@@ -6,8 +6,10 @@ use App\Mail\SendGiftVoucherMail;
 use App\Models\Company;
 use App\Models\CompanySetting;
 use App\Models\GiftVoucher;
+use App\Models\GiftVoucherCode;
 use App\Models\Item;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -35,7 +37,9 @@ class GiftVoucherService
             Company::whereKey($companyId)->lockForUpdate()->first();
             $sequence = (int) GiftVoucher::where('company_id', $companyId)->max('sequence_number') + 1;
 
-            return GiftVoucher::create([
+            $code = $this->issueCode($companyId);
+
+            $voucher = GiftVoucher::create([
                 'company_id' => $companyId,
                 'creator_id' => $creatorId,
                 'customer_id' => $data['customer_id'] ?? null,
@@ -46,7 +50,7 @@ class GiftVoucherService
                 'amount' => $amount,
                 'sequence_number' => $sequence,
                 'voucher_number' => sprintf('GV-%06d', $sequence),
-                'redeem_code' => $this->newCode(),
+                'redeem_code' => $code,
                 'recipient_name' => $data['recipient_name'] ?? null,
                 'recipient_email' => $data['recipient_email'] ?? null,
                 'sender_name' => $data['sender_name'] ?? null,
@@ -56,6 +60,10 @@ class GiftVoucherService
                 'status' => GiftVoucher::STATUS_ACTIVE,
                 'expires_at' => $data['expires_at'] ?? null,
             ]);
+
+            GiftVoucherCode::where('code', $code)->update(['gift_voucher_id' => $voucher->id]);
+
+            return $voucher;
         });
     }
 
@@ -150,16 +158,28 @@ class GiftVoucherService
         }
     }
 
-    private function newCode(): string
+    /**
+     * Reserve a fresh code in the register. The unique index decides, not a prior existence check,
+     * so two requests at once can never end up with the same code.
+     */
+    private function issueCode(int $companyId): string
     {
-        do {
+        for ($attempt = 0; $attempt < 20; $attempt++) {
             $raw = '';
             for ($i = 0; $i < 12; $i++) {
                 $raw .= self::CODE_ALPHABET[random_int(0, strlen(self::CODE_ALPHABET) - 1)];
             }
             $code = implode('-', str_split($raw, 4));
-        } while (GiftVoucher::where('redeem_code', $code)->exists());
 
-        return $code;
+            try {
+                DB::transaction(fn () => GiftVoucherCode::create(['code' => $code, 'company_id' => $companyId]));
+
+                return $code;
+            } catch (UniqueConstraintViolationException) {
+                continue;
+            }
+        }
+
+        throw new \RuntimeException('Could not issue a unique voucher code.');
     }
 }

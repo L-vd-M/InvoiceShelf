@@ -19,7 +19,9 @@ use App\Http\Controllers\Setup\SessionLoginController;
 use App\Models\Company;
 use App\Models\CompanyInvitation;
 use App\Models\GiftVoucher;
+use App\Models\GiftVoucherCode;
 use App\Services\Document\GiftVoucherService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // Module Asset Includes
@@ -146,15 +148,21 @@ Route::get('/installation/{vue?}', function () {
 Route::post('/installation/session-login', SessionLoginController::class)
     ->middleware(['redirect-if-installed', 'auth:sanctum']);
 
-// Registration via invitation (serves SPA)
+// Gift voucher public page (the QR code on a voucher points here)
 // -------------------------------------------------
 
 Route::get('/voucher/{code}', function (string $code) {
-    $voucher = GiftVoucher::where('redeem_code', strtoupper($code))->firstOrFail();
+    $code = GiftVoucher::normaliseCode($code);
+    $voucher = GiftVoucher::where('redeem_code', $code)->firstOrFail();
     $company = Company::findOrFail($voucher->company_id);
+
+    GiftVoucherCode::where('code', $code)->update(['scan_count' => DB::raw('scan_count + 1'), 'last_scanned_at' => now()]);
 
     return view('gift-voucher-public', app(GiftVoucherService::class)->viewData($voucher, $company));
 })->middleware('throttle:60,1')->name('gift-voucher.public');
+
+// Registration via invitation (serves SPA)
+// -------------------------------------------------
 
 Route::get('/register', function () {
     return view('app');
