@@ -11,6 +11,7 @@ use App\Http\Controllers\CustomerPortal\Auth\LoginController as CustomerLoginCon
 use App\Http\Controllers\CustomerPortal\EstimatePdfController as CustomerEstimatePdfController;
 use App\Http\Controllers\CustomerPortal\InvoicePdfController as CustomerInvoicePdfController;
 use App\Http\Controllers\CustomerPortal\PaymentPdfController as CustomerPaymentPdfController;
+use App\Http\Controllers\InboundEventsController;
 use App\Http\Controllers\Modules\ScriptController;
 use App\Http\Controllers\Modules\StyleController;
 use App\Http\Controllers\Pdf\DocumentPdfController;
@@ -121,6 +122,9 @@ Route::prefix('/customer')->group(function () {
 
 // Setup for installation of app
 // ----------------------------------------------
+
+// signed events from the other TARCZA applications (Standard Webhooks signature is the authentication)
+Route::post('/events', InboundEventsController::class)->name('inbound-events');
 
 Route::get('/installation', function () {
     return view('app');
