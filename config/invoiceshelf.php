@@ -440,6 +440,18 @@ return [
             'model' => Invoice::class,
         ],
         [
+            'title' => 'navigation.gift_vouchers',
+            'group' => 'documents',
+            'group_label' => 'navigation.documents',
+            'priority' => 26,
+            'link' => '/admin/gift-vouchers',
+            'icon' => 'GiftIcon',
+            'name' => 'GiftVouchers',
+            'owner_only' => false,
+            'ability' => 'view-invoice',
+            'model' => Invoice::class,
+        ],
+        [
             'title' => 'navigation.payments',
             'group' => 'documents',
             'group_label' => 'navigation.documents',

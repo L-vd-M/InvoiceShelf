@@ -50,6 +50,7 @@ export const API = {
 
   // Credit notes
   CREDIT_NOTES: '/api/v1/credit-notes',
+  GIFT_VOUCHERS: '/api/v1/gift-vouchers',
 
   // Recurring Invoices
   RECURRING_INVOICES: '/api/v1/recurring-invoices',

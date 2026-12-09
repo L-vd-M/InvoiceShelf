@@ -19,7 +19,8 @@
     "documents": "Documents",
     "admin": "Administration",
     "administration": "Administration",
-    "all_users": "Users"
+    "all_users": "Users",
+    "gift_vouchers": "Gift vouchers"
   },
   "general": {
     "add_company": "Add Company",
@@ -2110,5 +2111,46 @@
       "customer_portal": "Customer",
       "system": "System"
     }
+  },
+  "gift_vouchers": {
+    "title": "Gift vouchers",
+    "new": "New voucher",
+    "number": "Number",
+    "code": "Code",
+    "value": "Value",
+    "recipient": "Recipient",
+    "status": "Status",
+    "expires": "Expires",
+    "none": "No gift vouchers yet",
+    "amount": "Amount",
+    "service": "Service or product",
+    "none_selected": "None (amount only)",
+    "quantity": "Quantity",
+    "recipient_name": "Recipient name",
+    "recipient_email": "Recipient email",
+    "sender_name": "From",
+    "heading": "Heading",
+    "message": "Message",
+    "colour": "Colour",
+    "expires_on": "Valid until",
+    "create": "Create voucher",
+    "claim": "Mark claimed",
+    "unclaim": "Undo claim",
+    "void": "Void",
+    "send": "Send by email",
+    "print": "Print / PDF",
+    "copy_link": "Copy link",
+    "claimed_note": "Note (optional)",
+    "sent": "Voucher sent",
+    "all": "All",
+    "active": "Active",
+    "claimed": "Claimed",
+    "expired": "Expired",
+    "voided": "Void",
+    "search": "Search number, code or name",
+    "previous": "Previous",
+    "next": "Next",
+    "cancel": "Cancel",
+    "created": "Voucher created"
   }
 }
