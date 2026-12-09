@@ -6,6 +6,11 @@ use App\Services\Document\RecurringInvoiceService;
 use App\Support\Setup\InstallUtils;
 use Illuminate\Support\Facades\Schedule;
 
+// proves to the container healthcheck that the scheduler ran something in the last minute
+Schedule::call(fn () => touch(storage_path('framework/scheduler-heartbeat')))
+    ->name('scheduler-heartbeat')
+    ->everyMinute();
+
 // Only run in demo environment
 if (config('app.env') === 'demo') {
     Schedule::command('reset:app --force')
