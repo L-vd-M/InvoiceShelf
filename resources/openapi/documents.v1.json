@@ -1081,7 +1081,9 @@
                         "documents:shadow",
                         "events:read",
                         "webhooks:manage",
-                        "analytics:read"
+                        "analytics:read",
+                        "vouchers:read",
+                        "vouchers:redeem"
                       ]
                     }
                   },
@@ -1344,6 +1346,538 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/gift-vouchers": {
+      "get": {
+        "operationId": "listGiftVouchers",
+        "tags": [
+          "gift-vouchers"
+        ],
+        "description": "Session or full-access token; a scoped integration token gets 403.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "ACTIVE",
+                "CLAIMED",
+                "VOID",
+                "EXPIRED"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "number, code, recipient name or email"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/List"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createGiftVoucher",
+        "tags": [
+          "gift-vouchers"
+        ],
+        "description": "Session or full-access token; a scoped integration token gets 403.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GiftVoucherInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GiftVoucher"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/gift-vouchers/{id}": {
+      "get": {
+        "operationId": "getGiftVoucher",
+        "tags": [
+          "gift-vouchers"
+        ],
+        "description": "Session or full-access token; a scoped integration token gets 403.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GiftVoucher"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateGiftVoucher",
+        "tags": [
+          "gift-vouchers"
+        ],
+        "description": "Session or full-access token; a scoped integration token gets 403. Presentation fields only; value cannot change.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GiftVoucherInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GiftVoucher"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/gift-vouchers/{id}/claim": {
+      "post": {
+        "operationId": "claimGiftVoucher",
+        "tags": [
+          "gift-vouchers"
+        ],
+        "description": "Tick off as claimed. 422 if already claimed, void or expired. Session or full-access token; a scoped integration token gets 403.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 250
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GiftVoucher"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/gift-vouchers/{id}/unclaim": {
+      "post": {
+        "operationId": "unclaimGiftVoucher",
+        "tags": [
+          "gift-vouchers"
+        ],
+        "description": "Undo a claim made by mistake. Session or full-access token; a scoped integration token gets 403.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GiftVoucher"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/gift-vouchers/{id}/void": {
+      "post": {
+        "operationId": "voidGiftVoucher",
+        "tags": [
+          "gift-vouchers"
+        ],
+        "description": "Cancel a voucher. Session or full-access token; a scoped integration token gets 403.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GiftVoucher"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/gift-vouchers/{id}/send": {
+      "post": {
+        "operationId": "sendGiftVoucher",
+        "tags": [
+          "gift-vouchers"
+        ],
+        "description": "Email the voucher with its PDF. Session or full-access token; a scoped integration token gets 403.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "to": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "defaults to recipient_email"
+                  },
+                  "subject": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GiftVoucher"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/gift-vouchers/{id}/pdf": {
+      "get": {
+        "operationId": "giftVoucherPdf",
+        "tags": [
+          "gift-vouchers"
+        ],
+        "description": "Session or full-access token; a scoped integration token gets 403.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/gift-vouchers/lookup/{code}": {
+      "get": {
+        "operationId": "lookupGiftVoucher",
+        "tags": [
+          "gift-vouchers"
+        ],
+        "description": "Find one of this company's vouchers by redeem code. Token ability vouchers:read.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ABCD-EFGH-JK23"
+            },
+            "description": "redeem code, case-insensitive, spaces ignored"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GiftVoucher"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/gift-vouchers/redeem": {
+      "post": {
+        "operationId": "redeemGiftVoucher",
+        "tags": [
+          "gift-vouchers"
+        ],
+        "description": "Claim a voucher by code, once. A second call answers 422. Token ability vouchers:redeem. Call it from your server, never from a browser.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 250,
+                    "description": "e.g. booking reference"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GiftVoucher"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/public/gift-vouchers/{code}": {
+      "get": {
+        "operationId": "publicGiftVoucherCheck",
+        "tags": [
+          "gift-vouchers"
+        ],
+        "security": [],
+        "description": "Validity check for websites and booking widgets. No credentials, throttled to 60 requests a minute, never returns recipient details. Unknown code: 404.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ABCD-EFGH-JK23"
+            },
+            "description": "redeem code, case-insensitive, spaces ignored"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftVoucherPublicCheck"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "description": "throttled"
           }
         }
       }
@@ -2009,6 +2543,257 @@
             }
           }
         }
+      },
+      "GiftVoucher": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "voucher_number": {
+            "type": "string",
+            "example": "GV-000001",
+            "description": "gap-free per company"
+          },
+          "redeem_code": {
+            "type": "string",
+            "example": "ABCD-EFGH-JK23",
+            "description": "unguessable; alphabet ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "CLAIMED",
+              "VOID"
+            ]
+          },
+          "display_status": {
+            "enum": [
+              "ACTIVE",
+              "CLAIMED",
+              "VOID",
+              "EXPIRED"
+            ],
+            "description": "EXPIRED is derived from expires_at"
+          },
+          "is_expired": {
+            "type": "boolean"
+          },
+          "amount": {
+            "type": "integer",
+            "description": "minor units"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "currency_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "item_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "item_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customer_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "recipient_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recipient_email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sender_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "heading": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "theme_color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "sent_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "claimed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "claimed_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "public_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "GiftVoucherInput": {
+        "type": "object",
+        "description": "Give `item_id` (value = item price x quantity) or `amount`.",
+        "properties": {
+          "item_id": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "minor units"
+          },
+          "customer_id": {
+            "type": "integer"
+          },
+          "recipient_name": {
+            "type": "string",
+            "maxLength": 190
+          },
+          "recipient_email": {
+            "type": "string",
+            "format": "email"
+          },
+          "sender_name": {
+            "type": "string",
+            "maxLength": 190
+          },
+          "heading": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "theme_color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "GiftVoucherPublicCheck": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "voucher_number": {
+                "type": "string"
+              },
+              "valid": {
+                "type": "boolean",
+                "description": "true only while ACTIVE and not expired"
+              },
+              "status": {
+                "enum": [
+                  "ACTIVE",
+                  "CLAIMED",
+                  "VOID",
+                  "EXPIRED"
+                ]
+              },
+              "amount": {
+                "type": "integer",
+                "description": "minor units"
+              },
+              "currency": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "ZAR"
+              },
+              "item_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "expires_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "issuer": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "company name"
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -2033,6 +2818,9 @@
     },
     {
       "name": "tokens"
+    },
+    {
+      "name": "gift-vouchers"
     }
   ],
   "webhooks": {
