@@ -74,4 +74,9 @@ class GiftVoucher extends Model
     {
         $query->where('gift_vouchers.company_id', request()->header('company'));
     }
+
+    public static function normaliseCode(string $code): string
+    {
+        return strtoupper(preg_replace('/\s+/', '', $code));
+    }
 }

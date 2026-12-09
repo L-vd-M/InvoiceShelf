@@ -41,6 +41,26 @@ class GiftVouchersController extends Controller
         return GiftVoucherResource::collection($query->paginate((int) $request->input('limit', 10)));
     }
 
+    public function lookup(string $code)
+    {
+        $voucher = $this->findByCode($code);
+        $this->authorizeVoucher($voucher, 'viewAny');
+
+        return new GiftVoucherResource($voucher->load('customer'));
+    }
+
+    public function redeem(Request $request)
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:40'],
+            'note' => ['nullable', 'string', 'max:250'],
+        ]);
+        $voucher = $this->findByCode($data['code']);
+        $this->authorizeVoucher($voucher, 'create');
+
+        return new GiftVoucherResource($this->service->claim($voucher, $data['note'] ?? null));
+    }
+
     public function store(Request $request)
     {
         $this->authorize('create', Invoice::class);
@@ -112,6 +132,11 @@ class GiftVouchersController extends Controller
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="'.$giftVoucher->voucher_number.'.pdf"',
         ]);
+    }
+
+    private function findByCode(string $code): GiftVoucher
+    {
+        return GiftVoucher::whereCompany()->where('redeem_code', GiftVoucher::normaliseCode($code))->firstOrFail();
     }
 
     private function authorizeVoucher(GiftVoucher $voucher, string $ability): void

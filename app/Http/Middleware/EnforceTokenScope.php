@@ -25,6 +25,8 @@ class EnforceTokenScope
         'events:read',
         'webhooks:manage',
         'analytics:read',
+        'vouchers:read',
+        'vouchers:redeem',
     ];
 
     private const DOCUMENT_PATHS = [
@@ -67,6 +69,8 @@ class EnforceTokenScope
             $first === 'events' => $read ? 'events:read' : null,
             in_array($first, ['webhook-endpoints', 'webhook-deliveries'], true) => 'webhooks:manage',
             $first === 'analytics' => $read ? 'analytics:read' : null,
+            $first === 'gift-vouchers' && ($segments[1] ?? '') === 'lookup' => $read ? 'vouchers:read' : null,
+            $first === 'gift-vouchers' && $last === 'redeem' => $read ? null : 'vouchers:redeem',
             ! in_array($first, self::DOCUMENT_PATHS, true) => null,
             $read => 'documents:read',
             $last === 'issue' => 'documents:issue',

@@ -50,6 +50,7 @@ use App\Http\Controllers\Company\General\NumberSeriesController;
 use App\Http\Controllers\Company\General\SearchController;
 use App\Http\Controllers\Company\General\SerialNumberController;
 use App\Http\Controllers\Company\GiftVoucher\GiftVouchersController;
+use App\Http\Controllers\Company\GiftVoucher\PublicGiftVoucherController;
 use App\Http\Controllers\Company\Integration\IntegrationTokensController;
 use App\Http\Controllers\Company\Invoice\InvoicesController;
 use App\Http\Controllers\Company\Invoice\InvoiceTemplatesController;
@@ -164,6 +165,11 @@ Route::prefix('/v1')->group(function () {
 
     Route::get('/invitations/{token}/details', [InvitationRegistrationController::class, 'details']);
     Route::post('/auth/register-with-invitation', [InvitationRegistrationController::class, 'register']);
+
+    // Gift voucher validity check for websites (public, no personal data)
+    // ----------------------------------
+
+    Route::get('/public/gift-vouchers/{code}', PublicGiftVoucherController::class)->middleware('throttle:60,1');
 
     // Countries
     // ----------------------------------
@@ -369,6 +375,8 @@ Route::prefix('/v1')->group(function () {
             // -------------------------------------------------
 
             Route::get('/gift-vouchers', [GiftVouchersController::class, 'index']);
+            Route::get('/gift-vouchers/lookup/{code}', [GiftVouchersController::class, 'lookup']);
+            Route::post('/gift-vouchers/redeem', [GiftVouchersController::class, 'redeem']);
             Route::post('/gift-vouchers', [GiftVouchersController::class, 'store']);
             Route::get('/gift-vouchers/{giftVoucher}', [GiftVouchersController::class, 'show']);
             Route::put('/gift-vouchers/{giftVoucher}', [GiftVouchersController::class, 'update']);

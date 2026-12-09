@@ -101,3 +101,28 @@ test('presentation fields can be edited, value cannot', function () {
     putJson("api/v1/gift-vouchers/{$id}", ['heading' => 'Thanks', 'amount' => 999999])->assertOk()
         ->assertJsonPath('data.heading', 'Thanks')->assertJsonPath('data.amount', 10000);
 });
+
+test('public check shows validity without personal data and needs no login', function () {
+    $v = postJson('api/v1/gift-vouchers', ['amount' => 50000, 'recipient_name' => 'Thandi', 'recipient_email' => 't@example.com'])->json('data');
+    app('auth')->forgetGuards();
+    $this->app['auth']->shouldUse('web');
+    $res = $this->withHeaders(['company' => null])->getJson('api/v1/public/gift-vouchers/'.strtolower($v['redeem_code']))->assertOk();
+    $res->assertJsonPath('data.valid', true)->assertJsonPath('data.amount', 50000);
+    expect(json_encode($res->json()))->not->toContain('Thandi')->not->toContain('example.com');
+    getJson('api/v1/public/gift-vouchers/ZZZZ-ZZZZ-ZZZZ')->assertNotFound();
+});
+
+test('redeem by code claims once, lookup finds it, scoped token limited to voucher abilities', function () {
+    $v = postJson('api/v1/gift-vouchers', ['amount' => 1000])->json('data');
+    getJson('api/v1/gift-vouchers/lookup/'.$v['redeem_code'])->assertOk()->assertJsonPath('data.status', 'ACTIVE');
+    postJson('api/v1/gift-vouchers/redeem', ['code' => $v['redeem_code'], 'note' => 'Booking 42'])->assertOk()->assertJsonPath('data.status', 'CLAIMED');
+    postJson('api/v1/gift-vouchers/redeem', ['code' => $v['redeem_code']])->assertStatus(422);
+    postJson('api/v1/gift-vouchers/redeem', ['code' => 'NOPE-NOPE-NOPE'])->assertNotFound();
+
+    $token = $this->user->createToken('site', ['company:'.$this->company->id, 'vouchers:read'])->plainTextToken;
+    app('auth')->forgetGuards();
+    $w = $this->withHeaders(['Authorization' => 'Bearer '.$token]);
+    $w->getJson('api/v1/gift-vouchers/lookup/'.$v['redeem_code'])->assertOk();
+    $w->postJson('api/v1/gift-vouchers/redeem', ['code' => $v['redeem_code']])->assertForbidden();
+    $w->getJson('api/v1/gift-vouchers')->assertForbidden();
+});
