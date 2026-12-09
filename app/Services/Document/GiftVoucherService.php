@@ -72,17 +72,21 @@ class GiftVoucherService
 
     public function claim(GiftVoucher $voucher, ?string $note = null): GiftVoucher
     {
-        if ($voucher->status === GiftVoucher::STATUS_CLAIMED) {
-            throw ValidationException::withMessages(['status' => ['Voucher is already claimed.']]);
-        }
-        $this->assertOpen($voucher);
-        if ($voucher->is_expired) {
-            throw ValidationException::withMessages(['status' => ['Voucher has expired.']]);
-        }
+        return DB::transaction(function () use ($voucher, $note) {
+            $locked = GiftVoucher::whereKey($voucher->id)->lockForUpdate()->firstOrFail();
 
-        $voucher->update(['status' => GiftVoucher::STATUS_CLAIMED, 'claimed_at' => now(), 'claimed_note' => $note]);
+            if ($locked->status === GiftVoucher::STATUS_CLAIMED) {
+                throw ValidationException::withMessages(['status' => ['Voucher is already claimed.']]);
+            }
+            $this->assertOpen($locked);
+            if ($locked->is_expired) {
+                throw ValidationException::withMessages(['status' => ['Voucher has expired.']]);
+            }
 
-        return $voucher->refresh();
+            $locked->update(['status' => GiftVoucher::STATUS_CLAIMED, 'claimed_at' => now(), 'claimed_note' => $note]);
+
+            return $locked->refresh();
+        });
     }
 
     /** For a tick made by mistake. */
