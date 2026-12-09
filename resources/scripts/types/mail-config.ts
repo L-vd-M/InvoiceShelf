@@ -5,6 +5,7 @@ export type MailDriver =
   | 'ses'
   | 'mailgun'
   | 'postmark'
+  | 'resend'
 
 export interface MailConfig {
   mail_driver: MailDriver | ''
@@ -29,6 +30,7 @@ export interface MailConfig {
   mail_mailgun_scheme: string
   mail_postmark_token: string
   mail_postmark_message_stream_id: string
+  mail_resend_key: string
 }
 
 export interface CompanyMailConfig extends MailConfig {
@@ -39,4 +41,34 @@ export interface TestMailPayload {
   to: string
   subject: string
   message: string
+}
+
+export type ResendScope = 'global' | 'company'
+
+export interface ResendDnsRecord {
+  type: string
+  name: string
+  value: string
+  status: string
+  priority: number | null
+}
+
+export interface ResendDomainState {
+  domain: string
+  found: boolean
+  id: string | null
+  status: string | null
+  verified: boolean
+  region: string | null
+  records: ResendDnsRecord[]
+}
+
+export interface ResendStatus {
+  has_key: boolean
+  domain: ResendDomainState | null
+  domain_error: string | null
+  tracking: {
+    enabled: boolean
+    webhook_url: string
+  }
 }

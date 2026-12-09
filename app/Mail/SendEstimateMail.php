@@ -51,6 +51,7 @@ class SendEstimateMail extends Mailable
 
         $mailContent = $this->from($this->data['from'], config('mail.from.name'))
             ->subject($this->data['subject'])
+            ->withSymfonyMessage(fn ($message) => $message->getHeaders()->addTextHeader('X-IS-Email-Log', (string) $log->token))
             ->markdown('emails.send.estimate', ['data', $this->data]);
 
         if ($this->data['attach']['data']) {

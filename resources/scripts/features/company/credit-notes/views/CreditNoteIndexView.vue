@@ -8,7 +8,7 @@
     </BasePageHeader>
 
     <div class="mt-6 bg-surface border border-line-default rounded-md overflow-x-auto">
-      <table class="w-full text-sm">
+      <table class="w-full text-sm phone-cards">
         <thead>
           <tr class="text-left text-muted border-b border-line-default">
             <th class="p-3">{{ $t('credit_notes.number') }}</th>
@@ -26,9 +26,9 @@
             <td colspan="8" class="p-6 text-center text-muted">{{ $t('credit_notes.none') }}</td>
           </tr>
           <tr v-for="row in rows" :key="row.id" class="border-b border-line-default">
-            <td class="p-3 font-medium text-heading">{{ row.credit_note_number }}</td>
-            <td class="p-3">{{ row.credit_note_date }}</td>
-            <td class="p-3">
+            <td :data-label="$t('credit_notes.number')" class="p-3 font-medium text-heading">{{ row.credit_note_number }}</td>
+            <td :data-label="$t('credit_notes.date')" class="p-3">{{ row.credit_note_date }}</td>
+            <td :data-label="$t('credit_notes.against_invoice')" class="p-3">
               <router-link
                 :to="`/admin/invoices/${row.invoice_id}/view`"
                 class="text-primary-500 hover:underline"
@@ -36,12 +36,12 @@
                 {{ row.invoice_number }}
               </router-link>
             </td>
-            <td class="p-3">{{ row.customer?.name }}</td>
-            <td class="p-3">{{ row.reason }}</td>
-            <td class="p-3 text-right">
+            <td :data-label="$t('credit_notes.customer')" class="p-3">{{ row.customer?.name }}</td>
+            <td :data-label="$t('credit_notes.reason')" class="p-3">{{ row.reason }}</td>
+            <td :data-label="$t('credit_notes.total')" class="p-3 text-right">
               <BaseFormatMoney :amount="row.total" :currency="row.customer?.currency" />
             </td>
-            <td class="p-3 text-right">
+            <td :data-label="$t('credit_notes.unapplied')" class="p-3 text-right">
               <BaseFormatMoney
                 v-if="row.unapplied_amount > 0"
                 :amount="row.unapplied_amount"

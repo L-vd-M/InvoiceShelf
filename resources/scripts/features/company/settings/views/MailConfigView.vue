@@ -134,6 +134,7 @@ function openMailTestModal(): void {
     <div v-if="useCustomMailConfig && mailConfigData" class="mt-8">
       <MailConfigurationForm
         :config-data="mailConfigData"
+        resend-scope="company"
         :is-saving="isSaving"
         :mail-drivers="mailDrivers"
         :is-fetching-initial-data="isFetchingInitialData"

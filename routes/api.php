@@ -54,6 +54,7 @@ use App\Http\Controllers\Company\Invoice\InvoicesController;
 use App\Http\Controllers\Company\Invoice\InvoiceTemplatesController;
 use App\Http\Controllers\Company\Item\ItemsController;
 use App\Http\Controllers\Company\Item\UnitsController;
+use App\Http\Controllers\Company\Mail\EmailLogsController;
 use App\Http\Controllers\Company\Members\MembersController;
 use App\Http\Controllers\Company\Modules\CompanyModulesController;
 use App\Http\Controllers\Company\Modules\ModuleSettingsController;
@@ -69,6 +70,7 @@ use App\Http\Controllers\Company\Settings\CompanyController;
 use App\Http\Controllers\Company\Settings\CompanyMailConfigurationController;
 use App\Http\Controllers\Company\Settings\CompanySettingsController;
 use App\Http\Controllers\Company\Settings\InvitationController;
+use App\Http\Controllers\Company\Settings\ResendSettingsController;
 use App\Http\Controllers\Company\Settings\TaxTypesController;
 use App\Http\Controllers\Company\Settings\UserProfileController;
 use App\Http\Controllers\CustomerPortal\Auth\ForgotPasswordController as AuthForgotPasswordController;
@@ -94,6 +96,7 @@ use App\Http\Controllers\Setup\LoginController;
 use App\Http\Controllers\Setup\OnboardingWizardController;
 use App\Http\Controllers\Setup\RequirementsController;
 use App\Http\Controllers\Webhook\CronJobController;
+use App\Http\Controllers\Webhook\ResendWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -115,6 +118,12 @@ Route::get('ping', function () {
         'success' => 'invoiceshelf-self-hosted',
     ]);
 })->name('ping');
+
+// Resend delivery events (Svix signature is the authentication)
+Route::post('webhooks/resend/{company?}', ResendWebhookController::class)
+    ->whereNumber('company')
+    ->middleware('throttle:120,1')
+    ->name('webhooks.resend');
 
 // Version 1 endpoints
 // --------------------------------------
@@ -546,6 +555,15 @@ Route::prefix('/v1')->group(function () {
             Route::get('/company/mail/company-config', [CompanyMailConfigurationController::class, 'getMailConfig']);
             Route::post('/company/mail/company-config', [CompanyMailConfigurationController::class, 'saveMailConfig']);
             Route::post('/company/mail/company-test', [CompanyMailConfigurationController::class, 'testMailConfig']);
+
+            foreach (['global' => '/mail/resend', 'company' => '/company/mail/resend'] as $scope => $prefix) {
+                Route::get("{$prefix}/status", [ResendSettingsController::class, 'status'])->defaults('scope', $scope);
+                Route::post("{$prefix}/domain", [ResendSettingsController::class, 'addDomain'])->defaults('scope', $scope);
+                Route::post("{$prefix}/domain/verify", [ResendSettingsController::class, 'verifyDomain'])->defaults('scope', $scope);
+                Route::post("{$prefix}/tracking", [ResendSettingsController::class, 'enableTracking'])->defaults('scope', $scope);
+            }
+
+            Route::get('/email-logs', [EmailLogsController::class, 'index']);
 
             // AI Configuration
             // ----------------------------------

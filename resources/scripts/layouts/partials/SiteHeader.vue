@@ -5,7 +5,7 @@
       px-4 py-3 md:h-16 md:px-8 bg-linear-to-r from-header-from to-header-to
     "
   >
-    <div class="flex items-center">
+    <div class="hidden items-center md:flex">
       <router-link
         :to="companyStore.isAdminMode ? '/admin/administration/dashboard' : '/admin/dashboard'"
         class="

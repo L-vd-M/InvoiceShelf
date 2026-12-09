@@ -1,5 +1,5 @@
 <template>
-  <div class="rounded-xl border border-line-light shadow bg-surface">
+  <div class="rounded-xl border border-line-light shadow bg-surface max-lg:overflow-x-auto">
     <!-- Single shared item-create modal for the whole table (one instance, not one
          per row — stacked HeadlessUI dialogs would otherwise close each other). -->
     <ItemModal />

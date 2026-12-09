@@ -109,3 +109,40 @@ test('company mail runtime apply maps postmark settings into laravel config', fu
     expect(config('mail.from.name'))->toBe('Runtime Mailer');
     expect(config('mail.from.address'))->toBe('runtime@example.com');
 });
+
+test('save company mail configuration persists the resend key', function () {
+    postJson('/api/v1/company/mail/company-config', [
+        'use_custom_mail_config' => 'YES',
+        'mail_driver' => 'resend',
+        'mail_resend_key' => 're_company_key',
+        'from_name' => 'Company Mailer',
+        'from_mail' => 'company@example.com',
+    ])
+        ->assertOk()
+        ->assertJson([
+            'success' => true,
+        ]);
+
+    $this->assertDatabaseHas('company_settings', [
+        'company_id' => $this->companyId,
+        'option' => 'company_mail_resend_key',
+        'value' => 're_company_key',
+    ]);
+});
+
+test('company mail runtime apply maps the resend key and builds the resend transport', function () {
+    CompanySetting::setSettings([
+        'use_custom_mail_config' => 'YES',
+        'company_mail_driver' => 'resend',
+        'company_mail_resend_key' => 're_runtime_key',
+        'company_from_name' => 'Runtime Mailer',
+        'company_from_mail' => 'runtime@example.com',
+    ], $this->companyId);
+
+    CompanyMailConfigService::apply($this->companyId);
+
+    expect(config('mail.default'))->toBe('resend');
+    expect(config('services.resend.key'))->toBe('re_runtime_key');
+    expect(config('mail.from.address'))->toBe('runtime@example.com');
+    expect((string) app('mail.manager')->mailer('resend')->getSymfonyTransport())->toBe('resend');
+});

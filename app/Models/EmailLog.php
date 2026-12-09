@@ -13,6 +13,10 @@ class EmailLog extends Model
 
     protected $guarded = ['id'];
 
+    protected $casts = [
+        'delivery_updated_at' => 'datetime',
+    ];
+
     public function mailable(): MorphTo
     {
         return $this->morphTo();

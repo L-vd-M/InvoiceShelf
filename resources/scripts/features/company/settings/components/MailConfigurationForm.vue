@@ -3,7 +3,8 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { email, helpers, numeric, required } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'
-import type { MailConfig, MailDriver } from '@/scripts/types/mail-config'
+import type { MailConfig, MailDriver, ResendScope } from '@/scripts/types/mail-config'
+import ResendSetupPanel from './ResendSetupPanel.vue'
 
 interface SelectOption<TValue extends string = string> {
   label: string
@@ -17,6 +18,7 @@ const props = withDefaults(
     isFetchingInitialData?: boolean
     mailDrivers?: MailDriver[]
     translationScope?: string
+    resendScope?: ResendScope
     submitLabel?: string
     submitIcon?: string
   }>(),
@@ -26,6 +28,7 @@ const props = withDefaults(
     isFetchingInitialData: false,
     mailDrivers: () => [],
     translationScope: 'settings.mail',
+    resendScope: undefined,
     submitLabel: 'general.save',
     submitIcon: 'ArrowDownOnSquareIcon',
   }
@@ -148,6 +151,13 @@ const rules = computed(() => {
           required: helpers.withMessage(t('validation.required'), required),
         },
       }
+    case 'resend':
+      return {
+        ...commonRules,
+        mail_resend_key: {
+          required: helpers.withMessage(t('validation.required'), required),
+        },
+      }
     default:
       return commonRules
   }
@@ -187,6 +197,7 @@ function createDefaultMailConfig(): MailConfig {
     mail_mailgun_scheme: 'https',
     mail_postmark_token: '',
     mail_postmark_message_stream_id: '',
+    mail_resend_key: '',
   }
 }
 
@@ -526,6 +537,32 @@ async function saveEmailConfig(): Promise<void> {
           </BaseInputGroup>
         </template>
 
+        <template v-if="currentDriver === 'resend'">
+          <BaseInputGroup
+            :label="$t(translationKey('resend_key'))"
+            :content-loading="isFetchingInitialData"
+            :error="getFieldError('mail_resend_key')"
+            required
+          >
+            <BaseInput
+              v-model.trim="mailConfig.mail_resend_key"
+              :content-loading="isFetchingInitialData"
+              :invalid="v$.mail_resend_key?.$error"
+              :type="getSecretInputType('mail_resend_key')"
+              autocomplete="off"
+              @input="v$.mail_resend_key?.$touch()"
+            >
+              <template #right>
+                <BaseIcon
+                  :name="visibleSecrets.mail_resend_key ? 'EyeIcon' : 'EyeSlashIcon'"
+                  class="mr-1 text-muted cursor-pointer"
+                  @click="toggleSecret('mail_resend_key')"
+                />
+              </template>
+            </BaseInput>
+          </BaseInputGroup>
+        </template>
+
         <BaseInputGroup
           :label="$t(translationKey('from_mail'))"
           :content-loading="isFetchingInitialData"
@@ -556,6 +593,12 @@ async function saveEmailConfig(): Promise<void> {
           />
         </BaseInputGroup>
       </div>
+
+      <ResendSetupPanel
+        v-if="currentDriver === 'resend' && resendScope"
+        :scope="resendScope"
+        :from-mail="mailConfig.from_mail"
+      />
     </div>
 
     <div v-if="hasAdvancedFields" class="mt-8">

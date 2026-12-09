@@ -23,6 +23,7 @@
         "lavary/laravel-menu": "^1.8",
         "league/flysystem-aws-s3-v3": "^3.29",
         "predis/predis": "^2.3",
+        "resend/resend-php": "^1.20",
         "silber/bouncer": "^1.0.4",
         "spatie/flysystem-dropbox": "^3.0",
         "spatie/laravel-backup": "^10.0",

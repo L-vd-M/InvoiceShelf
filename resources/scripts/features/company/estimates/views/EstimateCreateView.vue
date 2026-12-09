@@ -56,7 +56,7 @@
         :is-edit="isEdit"
       />
 
-      <BaseScrollPane>
+      <div>
         <!-- Estimate Items -->
         <DocumentItemsTable
           :currency="estimateStore.newEstimate.selectedCurrency"
@@ -78,14 +78,6 @@
               :fields="estimateNoteFieldList"
               type="Estimate"
             />
-
-            <!-- Estimate Template Button -->
-            <TemplateSelectButton
-              :store="estimateStore"
-              store-prop="newEstimate"
-              :is-mark-as-default="isMarkAsDefault"
-            />
-            <SelectTemplateModal />
           </div>
 
           <DocumentTotals
@@ -96,7 +88,17 @@
             tax-popup-type="estimate"
           />
         </div>
-      </BaseScrollPane>
+
+        <!-- Estimate Template Button -->
+        <div class="mt-8 w-full lg:w-1/2">
+          <TemplateSelectButton
+            :store="estimateStore"
+            store-prop="newEstimate"
+            :is-mark-as-default="isMarkAsDefault"
+          />
+          <SelectTemplateModal />
+        </div>
+      </div>
     </form>
   </BasePage>
 </template>

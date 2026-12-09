@@ -229,7 +229,7 @@
     <!-- Document / History -->
     <div class="flex mt-8 border-b border-line-default">
       <button
-        v-for="name in (['document', 'history'] as const)"
+        v-for="name in (['document', 'history', 'emails'] as const)"
         :key="name"
         type="button"
         :class="[
@@ -251,6 +251,12 @@
       type="invoice"
       :document-id="invoiceData.id"
     />
+    <EmailDeliveryList
+      v-if="detailTab === 'emails'"
+      :key="invoiceData.id"
+      type="invoice"
+      :document-id="invoiceData.id"
+    />
 
     <SendInvoiceModal />
     <CreateCreditNoteModal />
@@ -268,6 +274,7 @@ import SendInvoiceModal from '../components/SendInvoiceModal.vue'
 import CreateCreditNoteModal from '../components/CreateCreditNoteModal.vue'
 import LoadingIcon from '@/scripts/components/icons/LoadingIcon.vue'
 import DocumentHistory from '@/scripts/features/shared/document-history/DocumentHistory.vue'
+import EmailDeliveryList from '@/scripts/features/shared/document-history/EmailDeliveryList.vue'
 import { useUserStore } from '../../../../stores/user.store'
 import { useDialogStore } from '../../../../stores/dialog.store'
 import { useModalStore } from '../../../../stores/modal.store'
@@ -339,7 +346,7 @@ const canCreateEstimate = computed<boolean>(() => {
   return userStore.hasAbilities('create-estimate')
 })
 
-const detailTab = ref<'document' | 'history'>('document')
+const detailTab = ref<'document' | 'history' | 'emails'>('document')
 const invoiceData = ref<Invoice | null>(null)
 const isMarkAsSent = ref<boolean>(false)
 const isLoading = ref<boolean>(false)

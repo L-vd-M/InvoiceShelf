@@ -59,7 +59,7 @@
         :is-recurring="isRecurring"
       />
 
-      <BaseScrollPane>
+      <div>
         <!-- Invoice Items -->
         <DocumentItemsTable
           :currency="invoiceStore.newInvoice.selectedCurrency"
@@ -81,14 +81,6 @@
               :fields="invoiceNoteFieldList"
               type="Invoice"
             />
-
-            <!-- Invoice Template Button -->
-            <TemplateSelectButton
-              :store="invoiceStore"
-              store-prop="newInvoice"
-              :is-mark-as-default="isMarkAsDefault"
-            />
-            <SelectTemplateModal />
           </div>
 
           <DocumentTotals
@@ -99,7 +91,17 @@
             tax-popup-type="invoice"
           />
         </div>
-      </BaseScrollPane>
+
+        <!-- Invoice Template Button -->
+        <div class="mt-8 w-full lg:w-1/2">
+          <TemplateSelectButton
+            :store="invoiceStore"
+            store-prop="newInvoice"
+            :is-mark-as-default="isMarkAsDefault"
+          />
+          <SelectTemplateModal />
+        </div>
+      </div>
     </form>
   </BasePage>
 </template>
