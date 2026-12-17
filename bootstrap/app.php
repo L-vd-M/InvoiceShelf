@@ -20,6 +20,7 @@ use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\RedirectIfInstalled;
 use App\Http\Middleware\RedirectIfUnauthorized;
 use App\Http\Middleware\ScopeBouncer;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SuperAdminMiddleware;
 use App\Http\Middleware\TrimStrings;
 use App\Http\Middleware\TrustProxies;
@@ -68,6 +69,7 @@ return Application::configure(basePath: dirname(__DIR__))
             TrustProxies::class,
             UseInstallWizardTokenAuth::class,
             ConfigMiddleware::class,
+            SecurityHeaders::class,
         ]);
 
         $middleware->web([
