@@ -64,6 +64,28 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(30)->by($key);
         });
 
+        // Credential guessing: per account+address and per address. Named limiters, because stacked numeric
+        // `throttle:N,M` middlewares share one counter and count every request twice.
+        RateLimiter::for('login', function (Request $request) {
+            $who = strtolower(trim((string) (is_string($request->input('username')) ? $request->input('username') : $request->input('email'))));
+
+            return [
+                Limit::perMinute(5)->by('login:'.sha1($who.'|'.$request->ip())),
+                Limit::perMinute(30)->by('login-ip:'.$request->ip()),
+            ];
+        });
+
+        RateLimiter::for('signup', fn (Request $request) => Limit::perMinutes(10, 5)->by('signup:'.$request->ip()));
+
+        RateLimiter::for('signup-resend', function (Request $request) {
+            $email = strtolower(trim((string) (is_string($request->input('email')) ? $request->input('email') : '')));
+
+            return [
+                Limit::perMinutes(10, 3)->by('signup-resend:'.$request->ip()),
+                Limit::perMinutes(10, 3)->by('signup-resend-email:'.sha1($email)),
+            ];
+        });
+
         // Address suggestions — per user, keeps typing-driven lookups polite to the public Photon instance.
         RateLimiter::for('address-suggest', function (Request $request) {
             return Limit::perMinute(40)->by($request->user()?->id ?? $request->ip());

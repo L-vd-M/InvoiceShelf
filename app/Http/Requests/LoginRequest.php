@@ -22,12 +22,18 @@ class LoginRequest extends FormRequest
         return [
             'username' => [
                 'required',
+                'string',
+                'max:255',
             ],
             'password' => [
                 'required',
+                'string',
+                'max:1024',
             ],
             'device_name' => [
                 'required',
+                'string',
+                'max:255',
             ],
         ];
     }

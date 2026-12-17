@@ -150,7 +150,7 @@ Route::prefix('/v1')->group(function () {
     // ----------------------------------
 
     Route::prefix('auth')->group(function () {
-        Route::post('login', [AuthController::class, 'login']);
+        Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
 
         Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
@@ -176,8 +176,8 @@ Route::prefix('/v1')->group(function () {
     // ----------------------------------
 
     Route::get('/auth/signup/config', [SelfSignupController::class, 'config'])->middleware('throttle:60,1');
-    Route::post('/auth/signup', [SelfSignupController::class, 'store'])->middleware('throttle:5,10');
-    Route::post('/auth/signup/resend', [SelfSignupController::class, 'resend'])->middleware('throttle:3,10');
+    Route::post('/auth/signup', [SelfSignupController::class, 'store'])->middleware('throttle:signup');
+    Route::post('/auth/signup/resend', [SelfSignupController::class, 'resend'])->middleware('throttle:signup-resend');
 
     // Countries
     // ----------------------------------
