@@ -105,11 +105,19 @@ class SelfSignupController extends Controller
 
     private function sendVerification(User $user): void
     {
-        $url = URL::temporarySignedRoute(
-            'signup.verify',
-            now()->addMinutes(config('signup.verification_ttl_minutes')),
-            ['user' => $user->id],
-        );
+        // Built on APP_URL, never on the request Host header, so a spoofed Host cannot point the emailed link elsewhere.
+        URL::forceRootUrl(config('app.url'));
+        URL::forceScheme(parse_url((string) config('app.url'), PHP_URL_SCHEME) ?: null);
+        try {
+            $url = URL::temporarySignedRoute(
+                'signup.verify',
+                now()->addMinutes(config('signup.verification_ttl_minutes')),
+                ['user' => $user->id],
+            );
+        } finally {
+            URL::forceRootUrl(null);
+            URL::forceScheme(null);
+        }
 
         try {
             Mail::to($user->email)->send(new SignupVerificationMail($user, $url));

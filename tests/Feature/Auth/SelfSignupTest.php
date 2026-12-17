@@ -155,3 +155,14 @@ test('a new tenant is not an admin', function () {
     $this->getJson('api/v1/super-admin/users')->assertForbidden();
     $this->postJson('api/v1/super-admin/users/1/impersonate')->assertForbidden();
 });
+
+test('the confirmation link is built on APP_URL, not on a spoofed Host header', function () {
+    config(['app.url' => 'https://invoice.example.test']);
+
+    $this->withHeaders(['Host' => 'evil.example'])->postJson('api/v1/auth/signup', signupPayload())->assertCreated();
+
+    Mail::assertSent(SignupVerificationMail::class, function ($mail) {
+        return str_starts_with($mail->verifyUrl, 'https://invoice.example.test/signup/verify/')
+            && ! str_contains($mail->verifyUrl, 'evil.example');
+    });
+});
