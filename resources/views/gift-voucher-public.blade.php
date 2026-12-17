@@ -31,6 +31,7 @@
     </div>
     @if ($voucher->message)<p>{{ $voucher->message }}</p>@endif
     <div class="code">{{ $voucher->redeem_code }}</div>
+    @isset($qr)<div style="margin:10px 0"><img src="{{ $qr }}" width="130" height="130" alt="QR code of this voucher"></div>@endisset
     <div><span class="status">{{ ucfirst(strtolower($voucher->display_status)) }}</span></div>
     <p class="muted">Voucher {{ $voucher->voucher_number }}@if ($voucher->expires_at) &middot; valid until {{ $voucher->expires_at->format('Y-m-d') }}@endif</p>
     <button type="button" onclick="window.print()">Print</button>

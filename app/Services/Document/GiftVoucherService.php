@@ -8,6 +8,11 @@ use App\Models\CompanySetting;
 use App\Models\GiftVoucher;
 use App\Models\GiftVoucherCode;
 use App\Models\Item;
+use BaconQrCode\Common\ErrorCorrectionLevel;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\App;
@@ -148,7 +153,21 @@ class GiftVoucherService
             'voucher' => $voucher->loadMissing('item', 'currency'),
             'company' => $company,
             'logo' => $company->logo_path ?? null,
+            'qr' => $this->qrDataUri($voucher),
         ];
+    }
+
+    /**
+     * QR code of the public voucher page, as an inline SVG data URI (error correction level Q, same as the
+     * hub's segno codes). The URL is built on APP_URL, never on the request Host header.
+     */
+    public function qrDataUri(GiftVoucher $voucher): string
+    {
+        $url = rtrim((string) config('app.url'), '/').'/voucher/'.$voucher->redeem_code;
+        $writer = new Writer(new ImageRenderer(new RendererStyle(240, 1), new SvgImageBackEnd));
+        $svg = $writer->writeString($url, 'UTF-8', ErrorCorrectionLevel::Q());
+
+        return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 
     private function assertOpen(GiftVoucher $voucher): void
