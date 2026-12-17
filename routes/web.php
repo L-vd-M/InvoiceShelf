@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Company\Auth\LoginController;
+use App\Http\Controllers\Company\Auth\SelfSignupController;
 use App\Http\Controllers\Company\Expense\ExpensesController;
 use App\Http\Controllers\Company\Report\CustomerSalesReportController;
 use App\Http\Controllers\Company\Report\ExpensesReportController;
@@ -160,6 +161,11 @@ Route::get('/voucher/{code}', function (string $code) {
 
     return view('gift-voucher-public', app(GiftVoucherService::class)->viewData($voucher, $company));
 })->middleware('throttle:60,1')->name('gift-voucher.public');
+
+// Self-signup email confirmation (signed link)
+Route::get('/signup/verify/{user}', [SelfSignupController::class, 'verify'])
+    ->middleware(['signed', 'throttle:20,1'])
+    ->name('signup.verify');
 
 // Registration via invitation (serves SPA)
 // -------------------------------------------------

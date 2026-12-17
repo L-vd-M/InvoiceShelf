@@ -25,6 +25,7 @@ use App\Http\Controllers\Company\Auth\AuthController;
 use App\Http\Controllers\Company\Auth\ForgotPasswordController;
 use App\Http\Controllers\Company\Auth\InvitationRegistrationController;
 use App\Http\Controllers\Company\Auth\ResetPasswordController;
+use App\Http\Controllers\Company\Auth\SelfSignupController;
 use App\Http\Controllers\Company\CreditNote\CreditNotesController;
 use App\Http\Controllers\Company\Customer\CustomerCompaniesController;
 use App\Http\Controllers\Company\Customer\CustomersController;
@@ -170,6 +171,13 @@ Route::prefix('/v1')->group(function () {
     // ----------------------------------
 
     Route::get('/public/gift-vouchers/{code}', PublicGiftVoucherController::class)->middleware('throttle:60,1');
+
+    // Self signup (public, closed unless SIGNUP_ENABLED)
+    // ----------------------------------
+
+    Route::get('/auth/signup/config', [SelfSignupController::class, 'config'])->middleware('throttle:60,1');
+    Route::post('/auth/signup', [SelfSignupController::class, 'store'])->middleware('throttle:5,10');
+    Route::post('/auth/signup/resend', [SelfSignupController::class, 'resend'])->middleware('throttle:3,10');
 
     // Countries
     // ----------------------------------

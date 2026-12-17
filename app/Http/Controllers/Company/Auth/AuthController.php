@@ -24,6 +24,12 @@ class AuthController extends Controller
             ]);
         }
 
+        if ($user->verification_required) {
+            throw ValidationException::withMessages([
+                'email' => ['Confirm your email address first. Check your inbox for the link.'],
+            ]);
+        }
+
         // Auto-accept invitation if token is provided
         if ($request->has('invitation_token') && $request->invitation_token) {
             $invitation = CompanyInvitation::where('token', $request->invitation_token)

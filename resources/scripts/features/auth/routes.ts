@@ -4,6 +4,7 @@ const AuthLayout = () => import('../../layouts/AuthLayout.vue')
 const LoginView = () => import('./views/LoginView.vue')
 const ForgotPasswordView = () => import('./views/ForgotPasswordView.vue')
 const ResetPasswordView = () => import('./views/ResetPasswordView.vue')
+const SignupView = () => import('./views/SignupView.vue')
 const RegisterWithInvitationView = () => import('./views/RegisterWithInvitationView.vue')
 
 export const authRoutes: RouteRecordRaw[] = [
@@ -36,6 +37,15 @@ export const authRoutes: RouteRecordRaw[] = [
         meta: {
           requiresAuth: false,
           title: 'Reset Password',
+        },
+      },
+      {
+        path: '/signup',
+        name: 'signup',
+        component: SignupView,
+        meta: {
+          requiresAuth: false,
+          title: 'Sign up',
         },
       },
       {
