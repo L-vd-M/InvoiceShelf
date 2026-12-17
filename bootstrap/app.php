@@ -19,6 +19,7 @@ use App\Http\Middleware\PreventRequestForgery;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\RedirectIfInstalled;
 use App\Http\Middleware\RedirectIfUnauthorized;
+use App\Http\Middleware\RejectBadPagination;
 use App\Http\Middleware\ScopeBouncer;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SuperAdminMiddleware;
@@ -27,6 +28,7 @@ use App\Http\Middleware\TrustProxies;
 use App\Http\Middleware\UseInstallWizardTokenAuth;
 use App\Providers\AppServiceProvider;
 use App\Support\Problem;
+use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Foundation\Application;
@@ -78,6 +80,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->statefulApi();
+        $middleware->api(append: [RejectBadPagination::class]);
         $middleware->throttleApi('180,1');
 
         $middleware->replace(Illuminate\Http\Middleware\TrustProxies::class, TrustProxies::class);
@@ -132,6 +135,19 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($bearerApi($request)) {
                 return Problem::response(404, 'not_found', 'Not found', null, ['message' => 'Not found']);
             }
+        });
+
+        // A date query parameter that Carbon cannot parse (updated_since=zzz) is the client's mistake, not a server error.
+        $exceptions->render(function (InvalidFormatException $e, Request $request) use ($bearerApi) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            if ($bearerApi($request)) {
+                return Problem::response(422, 'validation_failed', 'Validation failed', 'A date parameter is not a valid date.', ['message' => 'A date parameter is not a valid date.']);
+            }
+
+            return response()->json(['message' => 'A date parameter is not a valid date.'], 422);
         });
 
         $exceptions->render(function (AuthenticationException $e, Request $request) use ($bearerApi) {

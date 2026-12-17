@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\User;
+use Illuminate\Support\Facades\Artisan;
+use Laravel\Sanctum\Sanctum;
+
 use function Pest\Laravel\getJson;
 use function Pest\Laravel\postJson;
 
@@ -50,4 +54,21 @@ test('stacked throttles do not make signup count twice', function () {
 
     expect($codes)->each->toBe(422);
     expect(postJson('api/v1/auth/signup', [])->getStatusCode())->toBe(429);
+});
+
+test('bad pagination and date parameters answer 422, not 500', function () {
+    Artisan::call('db:seed', ['--class' => 'DatabaseSeeder', '--force' => true]);
+    Artisan::call('db:seed', ['--class' => 'DemoSeeder', '--force' => true]);
+    $user = User::find(1);
+    Sanctum::actingAs($user, ['*']);
+    $h = ['company' => $user->companies()->first()->id];
+
+    foreach (['invoices?limit=abc', 'invoices?page=x', 'customers?limit=-1', 'estimates?limit[]=1'] as $q) {
+        $this->withHeaders($h)->getJson("api/v1/{$q}")->assertStatus(422);
+    }
+    foreach (['invoices?updated_since=zzz', 'customers?updated_since=zzz', 'estimates?updated_since=zzz'] as $q) {
+        $this->withHeaders($h)->getJson("api/v1/{$q}")->assertStatus(422);
+    }
+    $this->withHeaders($h)->getJson('api/v1/invoices?limit=5&page=1')->assertOk();
+    $this->withHeaders($h)->getJson('api/v1/customers?limit=all')->assertOk();
 });
