@@ -50,6 +50,12 @@ class User extends Authenticatable implements HasMedia
      *
      * @var array
      */
+    protected $casts = [
+        'verification_required' => 'boolean',
+        'email_verified_at' => 'datetime',
+        'terms_accepted_at' => 'datetime',
+    ];
+
     protected $hidden = [
         'password',
         'remember_token',

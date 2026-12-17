@@ -79,8 +79,41 @@ export const authService = {
     return data
   },
 
+  async getSignupConfig(): Promise<SignupConfig> {
+    const { data } = await client.get<SignupConfig>(API.SIGNUP_CONFIG)
+    return data
+  },
+
+  async signup(payload: SignupPayload): Promise<{ message: string; verification_required: boolean }> {
+    const { data } = await client.post(API.SIGNUP, payload)
+    return data
+  },
+
+  async resendSignupVerification(email: string): Promise<void> {
+    await client.post(API.SIGNUP_RESEND, { email })
+  },
+
   async registerWithInvitation(payload: RegisterWithInvitationPayload): Promise<RegisterWithInvitationResponse> {
     const { data } = await client.post<RegisterWithInvitationResponse>(API.REGISTER_WITH_INVITATION, payload)
     return data
   },
+}
+
+export interface SignupConfig {
+  enabled: boolean
+  terms_url: string | null
+  privacy_url: string | null
+  currencies: { id: number; code: string; name: string }[]
+}
+
+export interface SignupPayload {
+  name: string
+  email: string
+  password: string
+  password_confirmation: string
+  company_name: string
+  country_id: number | null
+  currency: number | null
+  accept_terms: boolean
+  website?: string
 }

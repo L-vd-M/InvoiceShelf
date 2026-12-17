@@ -25,6 +25,7 @@ use App\Http\Controllers\Company\Auth\AuthController;
 use App\Http\Controllers\Company\Auth\ForgotPasswordController;
 use App\Http\Controllers\Company\Auth\InvitationRegistrationController;
 use App\Http\Controllers\Company\Auth\ResetPasswordController;
+use App\Http\Controllers\Company\Auth\SelfSignupController;
 use App\Http\Controllers\Company\CreditNote\CreditNotesController;
 use App\Http\Controllers\Company\Customer\CustomerCompaniesController;
 use App\Http\Controllers\Company\Customer\CustomersController;
@@ -149,7 +150,7 @@ Route::prefix('/v1')->group(function () {
     // ----------------------------------
 
     Route::prefix('auth')->group(function () {
-        Route::post('login', [AuthController::class, 'login']);
+        Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
 
         Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
@@ -170,6 +171,13 @@ Route::prefix('/v1')->group(function () {
     // ----------------------------------
 
     Route::get('/public/gift-vouchers/{code}', PublicGiftVoucherController::class)->middleware('throttle:60,1');
+
+    // Self signup (public, closed unless SIGNUP_ENABLED)
+    // ----------------------------------
+
+    Route::get('/auth/signup/config', [SelfSignupController::class, 'config'])->middleware('throttle:60,1');
+    Route::post('/auth/signup', [SelfSignupController::class, 'store'])->middleware('throttle:signup');
+    Route::post('/auth/signup/resend', [SelfSignupController::class, 'resend'])->middleware('throttle:signup-resend');
 
     // Countries
     // ----------------------------------
@@ -209,7 +217,7 @@ Route::prefix('/v1')->group(function () {
     // Super Admin
     // ----------------------------------
 
-    Route::middleware(['auth:sanctum', 'super-admin'])->prefix('super-admin')->group(function () {
+    Route::middleware(['auth:sanctum', 'token-scope', 'super-admin'])->prefix('super-admin')->group(function () {
         Route::get('dashboard', [AdminDashboardController::class, 'index']);
         Route::get('companies', [CompaniesController::class, 'index']);
         Route::get('companies/{company}', [CompaniesController::class, 'show']);
@@ -222,7 +230,7 @@ Route::prefix('/v1')->group(function () {
     });
 
     // Stop impersonation - uses auth:sanctum only (the impersonated user's token, not super-admin)
-    Route::middleware(['auth:sanctum'])->prefix('super-admin')->group(function () {
+    Route::middleware(['auth:sanctum', 'token-scope'])->prefix('super-admin')->group(function () {
         Route::post('stop-impersonating', [UsersController::class, 'stopImpersonating']);
     });
 
@@ -305,21 +313,21 @@ Route::prefix('/v1')->group(function () {
 
             Route::post('customers/{customer}/sync-company', [CustomersController::class, 'syncCompany']);
 
-            Route::resource('customers', CustomersController::class);
+            Route::resource('customers', CustomersController::class)->except(['create', 'edit', 'destroy']);
 
             // Customer Companies
             // ----------------------------------
 
-            Route::resource('customer-companies', CustomerCompaniesController::class);
+            Route::resource('customer-companies', CustomerCompaniesController::class)->except(['create', 'edit']);
 
             // Items
             // ----------------------------------
 
             Route::post('/items/delete', [ItemsController::class, 'delete']);
 
-            Route::resource('items', ItemsController::class);
+            Route::resource('items', ItemsController::class)->except(['create', 'edit', 'destroy']);
 
-            Route::resource('units', UnitsController::class);
+            Route::resource('units', UnitsController::class)->except(['create', 'edit']);
 
             // Invoices
             // -------------------------------------------------
@@ -342,7 +350,7 @@ Route::prefix('/v1')->group(function () {
 
             Route::get('/invoices/templates', InvoiceTemplatesController::class);
 
-            Route::apiResource('invoices', InvoicesController::class);
+            Route::apiResource('invoices', InvoicesController::class)->except(['destroy']);
 
             // Revision history (read-only)
             // -------------------------------------------------
@@ -435,7 +443,7 @@ Route::prefix('/v1')->group(function () {
 
             Route::post('/recurring-invoices/delete', [RecurringInvoiceController::class, 'delete']);
 
-            Route::apiResource('recurring-invoices', RecurringInvoiceController::class);
+            Route::apiResource('recurring-invoices', RecurringInvoiceController::class)->except(['destroy']);
 
             // Estimates
             // -------------------------------------------------
@@ -469,7 +477,7 @@ Route::prefix('/v1')->group(function () {
 
             Route::post('/estimates/delete', [EstimatesController::class, 'delete']);
 
-            Route::apiResource('estimates', EstimatesController::class);
+            Route::apiResource('estimates', EstimatesController::class)->except(['destroy']);
 
             // Expenses
             // ----------------------------------
@@ -480,7 +488,7 @@ Route::prefix('/v1')->group(function () {
 
             Route::post('/expenses/delete', [ExpensesController::class, 'delete']);
 
-            Route::apiResource('expenses', ExpensesController::class);
+            Route::apiResource('expenses', ExpensesController::class)->except(['destroy']);
 
             Route::apiResource('categories', ExpenseCategoriesController::class);
 
@@ -493,19 +501,19 @@ Route::prefix('/v1')->group(function () {
 
             Route::post('/payments/delete', [PaymentsController::class, 'delete']);
 
-            Route::apiResource('payments', PaymentsController::class);
+            Route::apiResource('payments', PaymentsController::class)->except(['destroy']);
 
             Route::apiResource('payment-methods', PaymentMethodsController::class);
 
             // Custom fields
             // ----------------------------------
 
-            Route::resource('custom-fields', CustomFieldsController::class);
+            Route::resource('custom-fields', CustomFieldsController::class)->except(['create', 'edit']);
 
             // Backup & Disk
             // ----------------------------------
 
-            Route::apiResource('backups', BackupsController::class);
+            Route::apiResource('backups', BackupsController::class)->except(['show', 'update']);
 
             Route::apiResource('/disks', DiskController::class);
 
@@ -666,7 +674,7 @@ Route::prefix('/v1')->group(function () {
 
         Route::post('/members/delete', [MembersController::class, 'delete']);
 
-        Route::apiResource('/members', MembersController::class);
+        Route::apiResource('/members', MembersController::class)->except(['destroy']);
 
         // Modules
         // ----------------------------------
