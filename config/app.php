@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Facade;
 
 return [
 
+    // When true, generated URLs always use APP_URL instead of the request Host header (set in production).
+    'pin_host_to_url' => (bool) env('APP_PIN_HOST_TO_URL', false),
+
     /*
     |--------------------------------------------------------------------------
     | Class Aliases

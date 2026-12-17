@@ -28,6 +28,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
 use Silber\Bouncer\Database\Models as BouncerModels;
@@ -60,6 +61,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureInstallWizardTokenAuth();
+
+        // Opt-in for production: generated links (reset mails, signed URLs, redirects) follow APP_URL, never a
+        // client-supplied Host header.
+        if (config('app.pin_host_to_url') && config('app.url')) {
+            URL::forceRootUrl(config('app.url'));
+            URL::forceScheme(parse_url((string) config('app.url'), PHP_URL_SCHEME) ?: null);
+        }
 
         if (InstallUtils::isDbCreated()) {
             $this->addMenus();
