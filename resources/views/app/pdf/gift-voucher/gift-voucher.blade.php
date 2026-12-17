@@ -32,6 +32,7 @@
     @if ($voucher->item_name && $voucher->amount > 0)<div class="company">Value {{ $voucher->currency?->symbol }} {{ number_format($voucher->amount / 100, 2, '.', ' ') }}</div>@endif
     @if ($voucher->message)<div class="message">{{ $voucher->message }}</div>@endif
     <div class="code">{{ $voucher->redeem_code }}</div>
+    @isset($qr)<div style="margin:10px 0"><img src="{{ $qr }}" width="130" height="130" alt="QR code of this voucher"></div>@endisset
     <div class="small">Voucher {{ $voucher->voucher_number }}@if ($voucher->expires_at) &middot; valid until {{ $voucher->expires_at->format('Y-m-d') }}@endif</div>
 </div>
 </body>

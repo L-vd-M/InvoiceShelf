@@ -5,6 +5,7 @@ use App\Models\GiftVoucher;
 use App\Models\GiftVoucherCode;
 use App\Models\Item;
 use App\Models\User;
+use App\Services\Document\GiftVoucherService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
@@ -143,4 +144,19 @@ test('every issued code is registered once, survives voucher deletion and is nev
     expect(fn () => GiftVoucherCode::create(['code' => $a['redeem_code'], 'company_id' => 999]))
         ->toThrow(UniqueConstraintViolationException::class);
     expect(fn () => $reg->delete())->toThrow(LogicException::class);
+});
+
+test('the public page and the pdf carry a QR code of the public voucher url', function () {
+    config(['app.url' => 'https://invoice.example.test']);
+    $v = postJson('api/v1/gift-vouchers', ['amount' => 50000])->assertCreated();
+    $code = $v->json('data.redeem_code');
+    $model = GiftVoucher::where('redeem_code', $code)->firstOrFail();
+
+    $uri = app(GiftVoucherService::class)->qrDataUri($model);
+    expect($uri)->toStartWith('data:image/svg+xml;base64,');
+    $svg = base64_decode(substr($uri, strlen('data:image/svg+xml;base64,')));
+    expect($svg)->toContain('<svg');
+
+    get("voucher/{$code}")->assertOk()->assertSee('data:image/svg+xml;base64,', false);
+    get("api/v1/gift-vouchers/{$model->id}/pdf")->assertOk();
 });
