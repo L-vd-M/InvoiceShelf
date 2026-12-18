@@ -53,6 +53,13 @@
     <BaseButton :loading="isLoading" type="submit" class="w-full justify-center">
       {{ $t('login.login') }}
     </BaseButton>
+
+    <p v-if="signupEnabled" class="mt-6 text-center text-sm text-muted">
+      {{ $t('login.no_account') }}
+      <router-link to="/signup" class="text-primary-400 hover:text-body">
+        {{ $t('login.create_account') }}
+      </router-link>
+    </p>
   </form>
 </template>
 
@@ -64,6 +71,7 @@ import { useVuelidate } from '@vuelidate/core'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '../../../stores/auth.store'
 import { useNotificationStore } from '../../../stores/notification.store'
+import { authService } from '../../../api/services/auth.service'
 
 declare global {
   interface Window {
@@ -78,6 +86,7 @@ const router = useRouter()
 const route = useRoute()
 const isLoading = ref<boolean>(false)
 const isShowPassword = ref<boolean>(false)
+const signupEnabled = ref<boolean>(false)
 
 const rules = {
   email: {
@@ -138,7 +147,13 @@ async function onSubmit(): Promise<void> {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
+  try {
+    signupEnabled.value = (await authService.getSignupConfig()).enabled
+  } catch {
+    signupEnabled.value = false
+  }
+
   if (window.demo_mode) {
     authStore.loginData.email = 'demo@invoiceshelf.com'
     authStore.loginData.password = 'demo'

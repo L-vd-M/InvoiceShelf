@@ -836,6 +836,8 @@
     "or_signIn_with": "or Sign in with",
     "login": "Login",
     "register": "Register",
+    "no_account": "No account yet?",
+    "create_account": "Create an account",
     "reset_password": "Reset Password",
     "password_reset_successfully": "Password Reset Successfully",
     "enter_email": "Enter email",
